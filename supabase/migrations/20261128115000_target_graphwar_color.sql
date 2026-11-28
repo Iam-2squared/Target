@@ -64,7 +64,7 @@ ALTER TABLE target_private.two_player_war_world ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON target_private.two_player_war_world FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION public.two_player_war_rpc(p_secret text,p_action text,p_input jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog'
-AS $
+AS $war$
 DECLARE v_revision bigint; v_state jsonb; updated integer;
 BEGIN
  IF p_secret IS NULL OR length(p_secret) NOT BETWEEN 32 AND 256 OR NOT EXISTS(
@@ -88,7 +88,7 @@ BEGIN
  UPDATE target_private.two_player_war_world SET revision=revision+1,state=p_input->'state' WHERE singleton AND revision=(p_input->>'revision')::bigint;
  GET DIAGNOSTICS updated=ROW_COUNT;
  RETURN jsonb_build_object('ok',true,'applied',updated=1);
-END $;
+END $war$;
 REVOKE ALL ON FUNCTION public.two_player_war_rpc(text,text,jsonb) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.two_player_war_rpc(text,text,jsonb) TO anon,authenticated,service_role;
 COMMIT;
