@@ -19,7 +19,7 @@ BEGIN
   WHERE singleton AND key_hash=encode(sha256(convert_to(p_secret,'UTF8')),'hex')
  ) THEN RETURN target_private.error_result(403,'RPC_FORBIDDEN','この操作は許可されていません。'); END IF;
  IF p_action IS NULL OR p_action NOT IN ('list','submit') OR p_input IS NULL OR jsonb_typeof(p_input)<>'object'
- OR pg_column_size(p_input)>4096 OR (SELECT count(*) FROM jsonb_object_keys(p_input))<>CASE WHEN p_action='submit' THEN 3 ELSE 2 END
+ OR pg_column_size(p_input)>4096 OR (SELECT count(*) FROM jsonb_object_keys(p_input))<>(CASE WHEN p_action='submit' THEN 3 ELSE 2 END)
  OR NOT(p_input?'memberId' AND p_input?'name')
  OR coalesce(p_input->>'memberId','')!~'^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$'
  OR jsonb_typeof(p_input->'name') IS DISTINCT FROM 'string' OR length(btrim(p_input->>'name')) NOT BETWEEN 1 AND 20
