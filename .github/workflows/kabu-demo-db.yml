@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'supabase/migrations/20261129100000_target_kabu_demo.sql'
+      - 'supabase/migrations/20261129140000_target_kabu_irregular_market.sql'
       - 'supabase/tests/kabu_demo_verify_local.sql'
       - '.github/workflows/kabu-demo-db.yml'
 permissions:
