@@ -7,7 +7,7 @@
   const validId=id=>typeof id==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
   const first=name=>[...String(name||'?')][0];
   const freshId=()=>crypto.randomUUID();
-  let active=false,identity=null,epoch=0,syncRevision=0,timer=null,fetching=false,busy=false,matchId=null,match=null,clockOffset=0,lastLobbyPoll=0;
+  let active=false,identity=null,epoch=0,syncRevision=0,timer=null,fetching=false,busy=false,matchId=null,match=null,clockOffset=0,lastLobbyPoll=0,lastGamePoll=0;
   let online=[],ranking=[],incoming=[],outgoing=[],selected=null,offerVersion=null,questionId=null,pendingAnswer=null,feedback='',shownStampKey=null;
   let wallet=null,walletAvailable=false;
   function status(message,error=false){const el=$('battleStatus');if(el){el.textContent=message;el.classList.toggle('is-error',error);}}
@@ -343,11 +343,13 @@
     if(m&&['finished','cancelled'].includes(m.status))renderDone(m);
   }
   async function refresh(){
-    if(!active||fetching||busy||document.hidden)return;
+    if(!active||fetching||busy||document.hidden||navigator.onLine===false)return;
     const inGame=match?.status==='playing'&&validId(matchId);
-    if(!inGame&&Date.now()-lastLobbyPoll<2600)return;
+    const now=Date.now();
+    if(inGame&&now-lastGamePoll<1000)return;
+    if(!inGame&&now-lastLobbyPoll<(match&&['finished','cancelled'].includes(match.status)?30000:5000))return;
     fetching=true;const lease=epoch,revision=syncRevision;
-    if(!inGame)lastLobbyPoll=Date.now();
+    if(inGame)lastGamePoll=now;else lastLobbyPoll=now;
     try{
       if(inGame){
         const result=await api('state?matchId='+encodeURIComponent(matchId));
@@ -375,7 +377,7 @@
   }
   async function mutate(action,fields){
     if(busy||!active)return;
-    busy=true;syncRevision++;lastLobbyPoll=0;const lease=epoch;status('確認中…');
+    busy=true;syncRevision++;lastLobbyPoll=0;lastGamePoll=0;const lease=epoch;status('確認中…');
     try{
       const result=await api(action,{requestId:freshId(),...fields});
       if(!active||epoch!==lease)return;
@@ -438,7 +440,7 @@
     if(timer)clearInterval(timer);timer=null;
     identity=null;matchId=null;match=null;online=[];ranking=[];incoming=[];outgoing=[];
     wallet=null;walletAvailable=false;
-    selected=null;offerVersion=null;questionId=null;pendingAnswer=null;feedback='';shownStampKey=null;busy=false;fetching=false;lastLobbyPoll=0;clockOffset=0;
+    selected=null;offerVersion=null;questionId=null;pendingAnswer=null;feedback='';shownStampKey=null;busy=false;fetching=false;lastLobbyPoll=0;lastGamePoll=0;clockOffset=0;
     if($('battleApp'))$('battleApp').replaceChildren();
   }
   function open(member){
@@ -447,7 +449,7 @@
     timer=setInterval(()=>{updateRoundClock();void refresh();},480);
     status('ログイン中のユーザーを読み込んでいます…');void refresh();
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
-  $('battleRefresh')?.addEventListener('click',()=>void refresh());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastGamePoll=0;lastLobbyPoll=0;void refresh();}});
+  $('battleRefresh')?.addEventListener('click',()=>{lastGamePoll=0;lastLobbyPoll=0;void refresh();});
   window.TargetBattleUI={open,close,refresh};
 })();
