@@ -35,3 +35,19 @@ BEGIN
  SELECT seed INTO seed_value FROM target_private.kabu_seed; SELECT min(target_private.kabu_price(seed_value,t)),max(target_private.kabu_price(seed_value,t)),count(DISTINCT target_private.kabu_price(seed_value,t)) INTO min_price,max_price,n FROM generate_series(29000000,29001440) t;
  IF min_price<100 OR max_price>10000 OR n<20 THEN RAISE EXCEPTION 'price bounds/volatility'; END IF;
 END $$;
+
+\ir ../migrations/20261129140000_target_kabu_irregular_market.sql
+DO $$
+DECLARE seed_value text; cutoff bigint; anchor_price bigint; lo bigint; hi bigint; distinct_prices bigint; up_count bigint; down_count bigint;
+BEGIN
+ SELECT seed INTO seed_value FROM target_private.kabu_seed WHERE singleton;
+ SELECT start_tick,anchor INTO cutoff,anchor_price FROM target_private.kabu_market_revision WHERE singleton;
+ IF cutoff%10<>0 OR anchor_price<>target_private.kabu_price_v1(seed_value,cutoff-1) OR target_private.kabu_price(seed_value,cutoff)<>anchor_price THEN RAISE EXCEPTION 'transition continuity'; END IF;
+ IF EXISTS(SELECT 1 FROM generate_series(cutoff-480,cutoff-1) t WHERE target_private.kabu_price(seed_value,t)<>target_private.kabu_price_v1(seed_value,t)) THEN RAISE EXCEPTION 'historical prices changed'; END IF;
+ WITH values AS (SELECT t,target_private.kabu_price(seed_value,t) p FROM generate_series(cutoff,cutoff+359) t),
+ changes AS (SELECT p,p-lag(p) OVER(ORDER BY t) d FROM values)
+ SELECT min(p),max(p),count(DISTINCT p),count(*) FILTER(WHERE d>0),count(*) FILTER(WHERE d<0) INTO lo,hi,distinct_prices,up_count,down_count FROM changes;
+ IF lo<100 OR hi>10000 OR distinct_prices<30 OR up_count<30 OR down_count<30 THEN RAISE EXCEPTION 'irregular price bounds'; END IF;
+ IF has_function_privilege('anon','target_private.kabu_price_v2(text,bigint)','EXECUTE') OR has_table_privilege('authenticated','target_private.kabu_market_revision','SELECT') THEN RAISE EXCEPTION 'private market access'; END IF;
+ IF (SELECT count(*) FROM target_private.kabu_trades)<>2 OR (SELECT quantity FROM target_private.kabu_positions WHERE member_id='11111111-1111-4111-8111-111111111111')<>0 THEN RAISE EXCEPTION 'trade history or positions changed'; END IF;
+END $$;
