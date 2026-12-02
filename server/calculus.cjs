@@ -87,7 +87,20 @@ async function refreshMembers(memberIds,config=getConfig(),required=false){
   return {syncPending:false};
 }
 async function perform(action,input,config=getConfig()){
-  settings(config);const parsed=parseService(action,input);
+  settings(config);
+  if(action==='login-account'){
+    // Resolve only the owner proven by KGS. No caller-supplied member/user ID.
+    if(!exact(input,['proofToken'])||typeof input.proofToken!=='string'||!identity.TOKEN.test(input.proofToken))throw invalid();
+    const proof=await identity.callIdentity('verify',{token:input.proofToken},config);
+    const memberId=proof.member.id.toLowerCase();
+    const value=await store.calculusRpc('links',{memberIds:[memberId]});
+    if(!exact(value,['links'])||!Array.isArray(value.links)||value.links.length>1)throw unavailable();
+    if(!value.links.length)return {userId:null};
+    const row=value.links[0];
+    if(!exact(row,['userId','memberId'])||!userId(row.userId)||row.memberId!==memberId)throw unavailable();
+    return {userId:row.userId};
+  }
+  const parsed=parseService(action,input);
   if(action==='link'){
     // The caller supplies proof only. Identity and source amounts are fetched
     // independently before entering the ledger transaction.

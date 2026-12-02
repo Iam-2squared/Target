@@ -145,7 +145,7 @@ async function handler(req, res) {
       birthday.readQuery(req,pathname);
       return send(res,200,await birthday.perform(birthdayAction,await readJson(req),config));
     }
-    const calculusAction={'/api/integrations/calculus/status':'status','/api/integrations/calculus/link':'link','/api/integrations/calculus/sync':'sync'}[pathname];
+    const calculusAction={'/api/integrations/calculus/login-account':'login-account','/api/integrations/calculus/status':'status','/api/integrations/calculus/link':'link','/api/integrations/calculus/sync':'sync'}[pathname];
     if(calculusAction&&req.method==='POST'){
       calculus.authorize(req,config);
       return send(res,200,await calculus.perform(calculusAction,await readJson(req),config));
