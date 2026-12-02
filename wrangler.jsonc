@@ -5,7 +5,8 @@
   "compatibility_flags": [
     "nodejs_compat",
     "enable_nodejs_http_server_modules",
-    "global_fetch_strictly_public"
+    "global_fetch_strictly_public",
+    "fetch_redirect_error"
   ],
   "assets": {
     "directory": "./dist",
