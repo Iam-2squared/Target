@@ -1,0 +1,41 @@
+name: Cloudflare public API smoke
+on:
+  push:
+    branches: [diagnostics/cloudflare-smoke]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-api:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: target-session
+            url: https://kgs-target.yosuke-gw.workers.dev/api/session
+          - app: target-ranking
+            url: https://kgs-target.yosuke-gw.workers.dev/api/ranking
+          - app: calculus-session
+            url: https://daily-calculus.yosuke-gw.workers.dev/api/session
+          - app: calculus-ranking
+            url: https://daily-calculus.yosuke-gw.workers.dev/api/rankings?period=all
+          - app: weight-session
+            url: https://kgs-weight.yosuke-gw.workers.dev/api/kgs
+          - app: game-session
+            url: https://kgs-2player.yosuke-gw.workers.dev/api/session
+          - app: kgs-unauthenticated-session
+            url: https://kgs01.yosuke-gw.workers.dev/api/session
+    name: ${{ matrix.app }}
+    steps:
+      - name: Check status only (no response data logged)
+        env:
+          URL: ${{ matrix.url }}
+        run: |
+          set -eu
+          status=$(curl --silent --show-error --max-time 25 --output /dev/null --write-out '%{http_code}' "$URL")
+          printf 'HTTP %s\n' "$status"
+          case "$status" in
+            200) exit 0 ;;
+            *) exit 1 ;;
+          esac
