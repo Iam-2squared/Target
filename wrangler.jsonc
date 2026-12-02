@@ -24,6 +24,6 @@
     "TARGET_SUPABASE_URL": "https://wnamppudojisoshepavu.supabase.co",
     "CALCULUS_SOURCE_URL": "https://daily-calculus.yosuke-gw.workers.dev"
   },
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false
 }
