@@ -1,10 +1,18 @@
 'use strict';
 const crypto = require('node:crypto');
-const path = require('node:path');
 const {HttpError} = require('./errors.cjs');
 const materials = require('../public/materials.js');
 const BOOKS = Object.fromEntries(Object.entries(materials.books).map(([id, book]) =>
   [id, {size: book.total, prefix: book.prefix}]));
+// Static imports let Wrangler bundle every existing textbook on Workers.
+const BOOK_DATA = Object.freeze({
+  target1900: require('../data/target1900.json'),
+  target1000: require('../data/target1000.json'),
+  kobun400: require('../data/kobun400.json'),
+  crown: require('../data/crown.json'),
+  improve: require('../data/improve.json'),
+  cnn: require('../data/cnn.json'),
+});
 const cache = new Map();
 
 function normalize(value) {
@@ -18,7 +26,7 @@ function kobunMeanings(value) {
 function loadBook(book) {
   if (!Object.hasOwn(BOOKS, book)) throw new HttpError(400, '教材を選んでください。', 'INVALID_BOOK');
   if (cache.has(book)) return cache.get(book);
-  const rows = require(path.join('..', 'data', book + '.json'));
+  const rows = BOOK_DATA[book];
   const expected = BOOKS[book];
   if (!Array.isArray(rows) || rows.length !== expected.size || rows.some((row, i) =>
     row.number !== i + 1 || row.id !== expected.prefix + '-' + String(i + 1).padStart(4, '0') ||
