@@ -18,7 +18,11 @@
     "command": "node cloudflare-build.cjs"
   },
   "vars": {
-    "NODE_ENV": "production"
+    "NODE_ENV": "production",
+    "KGS_IDENTITY_URL": "https://kgs01.yosuke-gw.workers.dev",
+    "TARGET_ALLOWED_ORIGINS": "https://kgs-target.yosuke-gw.workers.dev",
+    "TARGET_SUPABASE_URL": "https://wnamppudojisoshepavu.supabase.co",
+    "CALCULUS_SOURCE_URL": "https://daily-calculus.yosuke-gw.workers.dev"
   },
   "workers_dev": false,
   "preview_urls": false
