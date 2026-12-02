@@ -52,6 +52,7 @@ async function runRpc(functionName, action, input = {}, options = {}) {
       signal: AbortSignal.timeout(timeout??(map?26000:12000)), redirect: 'error'
     });
     if (!response.ok) {
+      console.warn('target_storage_http_error', functionName, response.status);
       await response.body?.cancel();
       throw new HttpError(503, '共有サーバーに接続できませんでした。時間をおいて再試行してください。', 'STORAGE_UNAVAILABLE');
     }
@@ -63,6 +64,7 @@ async function runRpc(functionName, action, input = {}, options = {}) {
     return unpack(JSON.parse(raw));
   } catch (error) {
     if (error instanceof HttpError) throw error;
+    console.warn('target_storage_transport_error', functionName, error instanceof Error ? error.name : 'UnknownError');
     throw new HttpError(503, '共有サーバーに接続できませんでした。時間をおいて再試行してください。', 'STORAGE_UNAVAILABLE');
   }
 }
