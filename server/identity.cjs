@@ -94,7 +94,7 @@ async function callIdentity(action, input, config = getConfig()) {
     return parseIdentity(result, action === 'login');
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw new HttpError(503, 'KGS 11thのアカウント連携に接続できませんでした。時間をおいて再試行してください。', 'IDENTITY_UNAVAILABLE');
+    throw new HttpError(503, 'KGSのアカウント連携に接続できませんでした。時間をおいて再試行してください。', 'IDENTITY_UNAVAILABLE');
   }
 }
 

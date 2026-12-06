@@ -707,16 +707,16 @@
     event.preventDefault();if(loginPending||logoutPending)return;setError('settingsError');$('settingsStatus').textContent='';
     const attendanceNumber=Number($('attendanceNumber').value),accountPin=$('accountPin').value;
     if(!/^[0-9]{1,2}$/.test($('attendanceNumber').value)||!((attendanceNumber>=1&&attendanceNumber<=40)||attendanceNumber===99)||!/^[0-9]{4}$/.test(accountPin)){setError('settingsError','出席番号と4桁のPINを確認してください。');return;}
-    loginPending=true;for(const id of ['attendanceNumber','accountPin','pinVisibility','loginButton'])$(id).disabled=true;$('loginButton').textContent='ログイン中…';
+    loginPending=true;for(const id of ['cohortCode','attendanceNumber','accountPin','pinVisibility','loginButton'])$(id).disabled=true;$('loginButton').textContent='ログイン中…';
     try {
       await window.TargetChallengeUI?.prepareSessionChange?.();
-      const identity=parseIdentity(await api('/login',{attendanceNumber,accountPin}));if(!identity.member)throw appError('ログイン情報を確認できませんでした。');
+      const identity=parseIdentity(await api('/login',{attendanceNumber,accountPin,cohortCode:$('cohortCode').value}));if(!identity.member)throw appError('ログイン情報を確認できませんでした。');
       clearRewardCelebration();bonus.reset();clearMastery();sessionEpoch++;sessionTicket++;resetWallet();member=identity.member;lifetimeCorrect=identity.correctCount;applyWallet(identity);sessionKnown=true;bonus.update(identity.bonus,identity.timing);$('accountPin').value='';$('attendanceNumber').value='';setPinVisible(false);$('connectionNotice').hidden=true;renderIdentity();$('settingsStatus').textContent='ログインしました。';
       window.TargetChallengeUI?.close();if(activeView==='challenge')home();
       if(activeView==='mastery')void loadMastery();
 
     } catch(error){setError('settingsError',error.message);}
-    finally{loginPending=false;for(const id of ['attendanceNumber','accountPin','pinVisibility','loginButton'])$(id).disabled=false;$('loginButton').textContent='ログイン';if(!$('settingsDialog').open){$('accountPin').value='';setPinVisible(false);}}
+    finally{loginPending=false;for(const id of ['cohortCode','attendanceNumber','accountPin','pinVisibility','loginButton'])$(id).disabled=false;$('loginButton').textContent='ログイン';if(!$('settingsDialog').open){$('accountPin').value='';setPinVisible(false);}}
   }
   async function logout() {
     if(loginPending||logoutPending)return;logoutPending=true;$('logoutButton').disabled=true;setError('settingsError');$('settingsStatus').textContent='';
