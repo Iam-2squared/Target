@@ -1,7 +1,7 @@
 name: Cloudflare migration dry run
 on:
   push:
-    branches: [migration/cloudflare-workers]
+    branches: [migration/cloudflare-workers, feat/kgs-cohort-login]
   workflow_dispatch:
 permissions:
   contents: read
