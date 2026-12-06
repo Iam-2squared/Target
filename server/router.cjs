@@ -218,7 +218,7 @@ async function handler(req, res) {
       const number = typeof body.attendanceNumber === 'number' ? body.attendanceNumber :
         typeof body.attendanceNumber === 'string' && /^[0-9]{1,2}$/.test(body.attendanceNumber) ? Number(body.attendanceNumber) : NaN;
       if (!(exactKeys(body, ['attendanceNumber', 'accountPin'])||exactKeys(body, ['attendanceNumber', 'accountPin','cohortCode'])&&['202511','202612'].includes(body.cohortCode)) || !Number.isInteger(number) ||
-          !((number >= 1 && number <= 40) || number === 99) || typeof body.accountPin !== 'string' || !/^[0-9]{4}$/.test(body.accountPin)) {
+          !((number >= 1 && number <= (body.cohortCode==='202612'?42:40)) || (body.cohortCode!=='202612'&&number === 99)) || typeof body.accountPin !== 'string' || !/^[0-9]{4}$/.test(body.accountPin)) {
         throw new HttpError(400, '出席番号と4桁のPINを確認してください。', 'INVALID_ACCOUNT_REQUEST');
       }
       const attemptId = identity.attemptIdentity(req, res, config);

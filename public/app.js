@@ -706,7 +706,7 @@
   async function login(event) {
     event.preventDefault();if(loginPending||logoutPending)return;setError('settingsError');$('settingsStatus').textContent='';
     const attendanceNumber=Number($('attendanceNumber').value),accountPin=$('accountPin').value;
-    if(!/^[0-9]{1,2}$/.test($('attendanceNumber').value)||!((attendanceNumber>=1&&attendanceNumber<=40)||attendanceNumber===99)||!/^[0-9]{4}$/.test(accountPin)){setError('settingsError','出席番号と4桁のPINを確認してください。');return;}
+    if(!/^[0-9]{1,2}$/.test($('attendanceNumber').value)||!((attendanceNumber>=1&&attendanceNumber<=($('cohortCode').value==='202612'?42:40))||($('cohortCode').value==='202511'&&attendanceNumber===99))||!/^[0-9]{4}$/.test(accountPin)){setError('settingsError','出席番号と4桁のPINを確認してください。');return;}
     loginPending=true;for(const id of ['cohortCode','attendanceNumber','accountPin','pinVisibility','loginButton'])$(id).disabled=true;$('loginButton').textContent='ログイン中…';
     try {
       await window.TargetChallengeUI?.prepareSessionChange?.();
